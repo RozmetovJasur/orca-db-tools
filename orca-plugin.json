@@ -1,13 +1,12 @@
 {
   "manifestVersion": 2,
-  "id": "ork-db",
-  "name": "Ork DB",
-  "publisher": "gdulamat",
-  "version": "0.6.0",
+  "id": "db-tools",
+  "name": "DB Tools",
+  "version": "1.0.0",
   "license": "MIT",
-  "description": "Browse, search and edit databases from Orca: DDEV and Docker Compose projects detected automatically, any other local or remote one (SSH, read-only) as a connection profile. PostgreSQL, MySQL, MariaDB. Tables open in their own tabs.",
+  "description": "Database tools for Orca in the spirit of PhpStorm: explorer, data editor, SQL console, table designer, DDL, diagrams, import and export, structure compare. PostgreSQL, MySQL and MariaDB; Docker Compose and DDEV databases are found automatically, others connect directly or over SSH.",
   "engines": {
-    "orca": ">=1.4.248"
+    "orca": ">=1.4.259"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -15,8 +14,8 @@
   "contributes": {
     "panels": [
       {
-        "id": "ork-db",
-        "title": "Ork DB",
+        "id": "explorer",
+        "title": "Database",
         "icon": "database",
         "entry": "ui/index.html",
         "ui": "html"
@@ -24,20 +23,23 @@
     ],
     "customEditors": [
       {
-        "id": "table",
-        "title": "DB",
+        "id": "tab",
+        "title": "Database",
         "extensions": [
-          ".dbtab",
-          ".ddevtable",
-          ".ddevdb"
+          ".dbtable",
+          ".dbconsole",
+          ".dbddl",
+          ".dbdesign",
+          ".dbdiagram",
+          ".dbtool"
         ],
-        "entry": "ui/table.html"
+        "entry": "ui/tab.html"
       }
     ],
     "commands": [
       {
         "id": "open",
-        "title": "DB: new tab with a connection",
+        "title": "Database: new SQL console",
         "when": "workspace"
       }
     ],

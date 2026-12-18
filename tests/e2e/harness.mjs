@@ -1,8 +1,10 @@
 // Serves ui/ in a normal browser with a stand-in for Orca's frame API, answered by the real
-// bundled worker. Used by the UI regression tests (tests/e2e/ui.e2e.mjs) and for manual checks:
-//   node tests/e2e/harness.mjs   ->  http://127.0.0.1:47811/ (panel), /table.html?doc=<json> (tab)
-// The focused workspace is the DDEV project DDEV_DB_TEST_PROJECT (its folder, or DDEV_DB_TEST_WORKSPACE).
+// bundled worker. Used by the UI tests (tests/e2e/ui.e2e.mjs) and for manual checks:
+//   node tests/e2e/harness.mjs   ->  http://127.0.0.1:47811/ (panel), /tab.html?doc=<json> (tab)
+// Started by hand it has the two connections of scripts/test-dbs.sh.
+import { mkdtempSync } from 'node:fs'
 import http from 'node:http'
+import { tmpdir } from 'node:os'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -24,6 +26,7 @@ const shim = `<script>
     for (const h of handlers) h({ context: { displayName: name, branch, terminals: [] } })
   }
   window.orca = {
+    host: { call: async () => null, has: () => false },
     on: (event, handler) => {
       if (event === 'workspace.changed') {
         handlers.push(handler)
@@ -41,6 +44,7 @@ const shim = `<script>
         return j.output
       }
     },
+    files: { saveAs: async (o) => { window.__saved = { name: o.suggestedName, size: o.data.byteLength ?? o.data.length, text: typeof o.data === 'string' ? o.data : new TextDecoder().decode(o.data) }; return { status: 'saved' } } },
     storage: {
       get: async (k) => { const v = localStorage.getItem('t:' + ns + ':' + k); return v === null ? null : JSON.parse(v) },
       // Like Orca, refuse values above 64 KB
@@ -66,7 +70,10 @@ async function body(req) {
   return s
 }
 
-const defaultFocused = () => ({ name: process.env.DDEV_DB_TEST_PROJECT ?? '', path: process.env.DDEV_DB_TEST_WORKSPACE ?? '', branch: 'main' })
+const defaultFocused = () => ({ name: 'demo', path: mkdtempSync(path.join(tmpdir(), 'dbtools-ws-')), branch: 'main' })
+
+export const PG = { name: 'Shop PG', type: 'postgres', host: '127.0.0.1', port: 55432, user: 'test', database: 'shop_ui', readOnly: false, scope: 'demo', color: 'blue' }
+export const MY = { name: 'Shop MySQL', type: 'mysql', host: '127.0.0.1', port: 53306, user: 'root', database: 'shop_ui', readOnly: false, scope: null }
 
 /**
  * Starts the harness. `focused` is the workspace Orca reports as focused; `editorOpens` collects
@@ -96,6 +103,7 @@ export async function startHarness({ port = 0, focused = defaultFocused() } = {}
       }
     },
     log: (m) => state.logs.push(m),
+    events: { on: () => ({ dispose() {} }) },
     storage: {
       get: async (k) => (state.storage.has(k) ? structuredClone(state.storage.get(k)) : null),
       set: async (k, v) => { state.storage.set(k, structuredClone(v)) },
@@ -114,7 +122,7 @@ export async function startHarness({ port = 0, focused = defaultFocused() } = {}
   async function call(name, input) {
     const fn = handlers.get(name)
     if (!fn) throw new Error(`unknown_method ${name}`)
-    return fn(input, { panel: { id: 'ork-db' }, signal: new AbortController().signal })
+    return fn(input, { panel: { id: 'explorer' }, signal: new AbortController().signal })
   }
 
   const server = http.createServer(async (req, res) => {
@@ -152,6 +160,8 @@ export async function startHarness({ port = 0, focused = defaultFocused() } = {}
     url,
     state,
     call,
+    /** Agrees to a pointer file, as the person would; returns its text. */
+    known: async (pointer) => { const text = JSON.stringify(pointer); await call('tab.adopt', { text }); return text },
     close: async () => {
       await new Promise((resolve) => server.close(resolve))
       await worker.deactivate?.()
@@ -161,11 +171,7 @@ export async function startHarness({ port = 0, focused = defaultFocused() } = {}
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const h = await startHarness({ port: 47811 })
-  // Without an explicit workspace folder, focus the test project's own folder
-  if (h.state.focused.name && !h.state.focused.path) {
-    const { projects } = await h.call('projects.list')
-    const own = projects.find((p) => p.name === h.state.focused.name)
-    if (own) h.state.focused = { ...h.state.focused, path: own.approot }
-  }
-  console.log(`harness on ${h.url}`)
+  const pg = await h.call('profiles.save', { profile: PG, password: 'test' })
+  const my = await h.call('profiles.save', { profile: MY, password: 'test' })
+  console.log(JSON.stringify({ url: h.url, pg: `@${pg.id}`, my: `@${my.id}` }))
 }

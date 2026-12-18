@@ -1,34 +1,37 @@
 {
-  "name": "ork-db",
+  "name": "db-tools",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "npm run build:worker && npm run build:ui",
-    "test": "npm run test:unit && npm run build && npm run test:worker && npm run test:ui",
-    "test:unit": "node --test 'tests/unit/*.test.ts'",
-    "test:worker": "orca plugin test .",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "npm run typecheck && node scripts/test.mjs && npm run build && npm run test:ui",
     "test:ui": "node --test --test-concurrency=1 tests/e2e/ui.e2e.mjs",
     "build:worker": "esbuild src/worker.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/worker.mjs --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\"",
-    "build:ui": "esbuild ui-src/sql-editor.ts --bundle --format=esm --target=chrome120 --minify --outfile=ui/sql-editor.js"
+    "build:ui": "esbuild ui-src/main.tsx --bundle --format=esm --target=chrome120 --minify --jsx=automatic --jsx-import-source=preact --outfile=ui/app.js"
   },
   "dependencies": {
-    "mysql2": "3.11.5",
-    "pg": "8.13.1"
+    "mysql2": "^3.27.0",
+    "pg": "^8.23.1",
+    "pg-cursor": "^2.22.1",
+    "preact": "^10.29.8"
   },
   "devDependencies": {
-    "@codemirror/autocomplete": "^6.18.4",
-    "@codemirror/commands": "^6.8.0",
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-sql": "^6.8.0",
-    "@codemirror/language": "^6.10.8",
-    "@codemirror/state": "^6.5.2",
-    "@codemirror/view": "^6.36.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
     "@lezer/highlight": "^1.2.1",
     "@types/node": "^22.10.2",
     "@types/pg": "^8.11.10",
-    "codemirror": "^6.0.1",
+    "@types/pg-cursor": "^2.7.2",
     "esbuild": "0.24.2",
     "puppeteer-core": "^23.11.1",
+    "sql-formatter": "^15.10.1",
     "typescript": "^5.6.3"
   },
-  "version": "0.6.0"
+  "version": "1.0.0"
 }

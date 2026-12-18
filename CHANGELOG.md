@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0
+
+- Fork of Ork DB 0.6.0 under a new id (`db-tools`), so it installs next to it. Connections have to be added again.
+- New interface: explorer tree, data grid, SQL console, table designer, DDL, diagram, structure compare,
+  search in data, sessions, import and export.
+- Read-only connections run every statement in a READ ONLY transaction that is rolled back.
+- The SSH tunnel uses a socket in a private folder instead of a local port.
+- Tab files that this plugin did not write ask before they open anything.
+
+Versions before the fork:
+
+
 ## 0.6.0
 
 - Renamed to **Ork DB** (plugin id `ork-db`, was `ddev-db`), as it is no longer DDEV only. Being a new

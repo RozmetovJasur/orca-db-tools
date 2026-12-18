@@ -16,12 +16,18 @@
     ],
     "skipLibCheck": true,
     "lib": [
-      "ES2022",
-      "DOM"
-    ]
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "noEmit": true
   },
   "include": [
     "src",
-    "ui-src"
+    "ui-src",
+    "tests/unit",
+    "tests/db"
   ]
 }

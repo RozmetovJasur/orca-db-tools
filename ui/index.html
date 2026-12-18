@@ -3,21 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ork DB</title>
+  <title>DB Tools</title>
   <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./tools.css" />
 </head>
-<body>
-  <header class="top">
-    <select id="project" aria-label="DDEV project"></select>
-    <span id="conn" class="conn muted"></span>
-    <button id="refresh" class="icon" title="Refresh (reconnect)" aria-label="Refresh">⟳</button>
-  </header>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="tables" class="tab active">Tables</button>
-    <button role="tab" data-tab="sql" class="tab">SQL</button>
-    <button role="tab" data-tab="conns" class="tab">Connections</button>
-  </nav>
-  <main id="view"></main>
+<body data-mode="panel">
+  <div id="app"></div>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

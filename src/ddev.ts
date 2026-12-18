@@ -26,6 +26,8 @@ export type DbCredentials = {
   database: string
   /** The session refuses writes (connection profiles marked read-only). */
   readOnly?: boolean
+  /** Folder with the local socket of an SSH tunnel; used instead of host. */
+  socketDir?: string
   /** TLS to the database: off, encrypted, or encrypted with a verified certificate. */
   ssl?: 'off' | 'require' | 'verify'
 }
@@ -81,6 +83,8 @@ export async function listProjects(): Promise<DbProject[]> {
 }
 
 export async function describeProject(name: string): Promise<DbCredentials> {
+  // The name reaches the command line, and may come from a file in a repository
+  if (!/^[A-Za-z0-9][\w.-]*$/.test(name)) throw new Error('This is not the name of a DDEV project')
   const raw = (await runDdev(['describe', name])) as { status?: string; dbinfo?: Record<string, unknown> }
   if (raw.status !== 'running') {
     throw new Error(`DDEV project "${name}" is ${raw.status ?? 'not running'}; run: ddev start`)

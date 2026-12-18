@@ -1,3 +1,4 @@
 node_modules/
 .orca/
 .live-registered
+.test-build/

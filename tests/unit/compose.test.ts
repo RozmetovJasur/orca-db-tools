@@ -2,7 +2,7 @@
 // Run: node --test tests/unit/
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { composeKey, credentialsOf, databasesOf, parseComposeKey, type Container } from '../../src/compose.ts'
+import { composeKey, credentialsOf, databasesOf, parseComposeKey, type Container } from '../../src/compose'
 
 function container(over: {
   name?: string; image?: string; env?: string[]; labels?: Record<string, string>; status?: string
